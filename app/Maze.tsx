@@ -103,17 +103,34 @@ export default function Maze() {
   const width = COLS * CELL;
   const height = ROWS * CELL;
   const pad = WALL;
+  // Room beside the maze for the "END" label. The same room is added on the
+  // left so the maze stays centered on the page.
+  const side = 80;
+  const svgWidth = width + pad * 2 + side * 2;
 
   return (
     <div className="flex flex-col items-center gap-3">
       <svg
-        width={width + pad * 2}
+        width={svgWidth}
         height={height + pad * 2}
-        viewBox={`${-pad} ${-pad} ${width + pad * 2} ${height + pad * 2}`}
+        viewBox={`${-pad - side} ${-pad} ${svgWidth} ${height + pad * 2}`}
         role="img"
         aria-label="Randomly generated maze"
-        className="max-w-full h-auto bg-white"
+        className="max-w-full h-auto"
       >
+        <rect x={0} y={0} width={width} height={height} fill="white" />
+        {maze && (
+          <text
+            x={width + 8}
+            y={height - CELL / 2}
+            dominantBaseline="central"
+            fontSize={28}
+            fontWeight="bold"
+            fill="#1d4ed8"
+          >
+            END
+          </text>
+        )}
         {maze && (
           <g stroke="#1e3a8a" strokeWidth={WALL} strokeLinecap="square">
             {maze.map((row, r) =>
