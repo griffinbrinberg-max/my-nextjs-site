@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 const COLS = 15;
 const ROWS = 15;
@@ -71,6 +71,34 @@ export default function Maze() {
     () => false,
   );
   const maze = isClient ? grid : null;
+  // The circle's current cell.
+  const [pos, setPos] = useState({ r: 0, c: 0 });
+
+  // Move the circle with the arrow keys, but never through a wall.
+  useEffect(() => {
+    if (!grid) return;
+    const moves: Record<string, [number, number, keyof Cell]> = {
+      ArrowUp: [-1, 0, "top"],
+      ArrowDown: [1, 0, "bottom"],
+      ArrowLeft: [0, -1, "left"],
+      ArrowRight: [0, 1, "right"],
+    };
+    function onKeyDown(e: KeyboardEvent) {
+      const move = moves[e.key];
+      if (!move) return;
+      e.preventDefault(); // keep the arrow keys from scrolling the page
+      const [dr, dc, wall] = move;
+      setPos((p) => {
+        const r = p.r + dr;
+        const c = p.c + dc;
+        if (grid![p.r][p.c][wall]) return p;
+        if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return p;
+        return { r, c };
+      });
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [grid]);
 
   const width = COLS * CELL;
   const height = ROWS * CELL;
@@ -109,12 +137,20 @@ export default function Maze() {
           </g>
         )}
         {maze && (
-          <circle cx={CELL / 2} cy={CELL / 2} r={CELL / 3} fill="#ef4444" />
+          <circle
+            cx={pos.c * CELL + CELL / 2}
+            cy={pos.r * CELL + CELL / 2}
+            r={CELL / 3}
+            fill="#ef4444"
+          />
         )}
       </svg>
       <button
         type="button"
-        onClick={() => setGrid(generateMaze(COLS, ROWS))}
+        onClick={() => {
+          setGrid(generateMaze(COLS, ROWS));
+          setPos({ r: 0, c: 0 });
+        }}
         className="rounded-md bg-blue-900 px-4 py-2 text-white hover:bg-blue-800"
       >
         New maze
