@@ -107,6 +107,8 @@ export default function Maze() {
   // left so the maze stays centered on the page.
   const side = 80;
   const svgWidth = width + pad * 2 + side * 2;
+  // The circle has reached the exit cell in the bottom-right corner.
+  const won = maze !== null && pos.r === ROWS - 1 && pos.c === COLS - 1;
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -160,6 +162,22 @@ export default function Maze() {
             r={CELL / 3}
             fill="#ef4444"
           />
+        )}
+        {won && (
+          <text
+            x={width / 2}
+            y={height / 2}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize={38}
+            fontWeight="900"
+            fill="#d4af37"
+            stroke="#5c4300"
+            strokeWidth={3}
+            paintOrder="stroke"
+          >
+            CONGRATULATIONS
+          </text>
         )}
       </svg>
       <button
